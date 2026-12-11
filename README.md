@@ -122,6 +122,8 @@ Secretos del repositorio (Settings → Secrets and variables → Actions):
 - `DOCKERHUB_USERNAME`
 - `DOCKERHUB_TOKEN` (Access Token de Docker Hub, no la contraseña de la cuenta)
 
+Al pegar los secrets, evita espacios o Enter al final del valor (provoca tags inválidos).
+
 Imágenes: `{usuario}/doy0101-tienda-{frontend|backend|reporting-service|db}` con tag del SHA corto y `latest`.
 
 ## DevSecOps

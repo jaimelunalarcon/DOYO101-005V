@@ -51,3 +51,6 @@ temp/
 *.pid
 mysql-data/
 data/
+
+# EKS runbook (generated)
+infra/eks/cluster.generated.yaml

@@ -263,6 +263,4 @@ Su utilización también contribuyó a reforzar mis conocimientos sobre microser
 
 # Reflexión Personal
 
-En lo personal, si bien ya tenía conocimientos de algunas de las herramientas utilizadas durante el proyecto, considero muy importante reforzar continuamente mis conocimientos en el área de DevOps.
-
-Uno de los aspectos más enriquecedores fue el área de seguridad, que representó un aprendizaje nuevo para mí. La integración de distintas herramientas de análisis y seguridad me permitió comprender cómo estas se complementan y por qué son fundamentales para garantizar la calidad y seguridad durante el desarrollo de software.
+Considero que lo aprendido en este curso es un complemento muy importante para la formación de un desarrollador de software, ya que nos permite comprender el proceso completo de creación, despliegue y mantenimiento de una aplicación. Integrar buenas prácticas de control de versiones, automatización mediante CI/CD, herramientas de seguridad y calidad de código, junto con el uso de contenedores y orquestación, nos permite tener una visión más amplia del desarrollo de software. En cuanto a la observabilidad, siento que es complejo dimensionar su importancia en un proyecto académico, ya que, al no contar con tráfico real de usuarios, cuesta comprender todo el potencial de estas herramientas. Sin embargo, en entornos de producción constituyen una fuente muy importante de información para detectar problemas, comprender sus causas, optimizar recursos y contribuir al mantenimiento y mejora continua de las aplicaciones.

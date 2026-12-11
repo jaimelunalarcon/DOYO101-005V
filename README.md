@@ -2,7 +2,7 @@
 
 Aplicación de gestión de inventario para una tienda de alimentos de perros. Está dividida en cuatro servicios y se ejecuta con Docker Compose. La integración y el despliegue se automatizan con GitHub Actions.
 
-La documentación de evidencias de la Evaluación Parcial 2 está en [docs/EVIDENCIAS-EVP2.md](docs/EVIDENCIAS-EVP2.md).
+La documentación de evidencias de la Evaluación Parcial 2 está en [docs/EVIDENCIAS-EVP2.md](docs/EVIDENCIAS-EVP2.md). Las de observabilidad en EKS (Istio, Kiali y CloudWatch) están en [docs/EVIDENCIAS-EP3.md](docs/EVIDENCIAS-EP3.md).
 
 ## Descripción del proyecto
 
@@ -140,6 +140,55 @@ Evidencia en Actions:
 - Automático, [run 41023747647](https://github.com/jaimelunalarcon/DOYO101-005V/actions/runs/41023747647): `workflow_run` tras el CI de push `62b229a`. El log del job registra `Commit autorizado: 62b229a9823284ac853f261ba4b4803685a74640` y el mismo `E2E_OK`. La ficha del run muestra la rama `main` porque `workflow_run` usa el workflow de la rama por defecto; el commit desplegado es el del log.
 - El [run 41023751211](https://github.com/jaimelunalarcon/DOYO101-005V/actions/runs/41023751211) quedó skipped: lo disparó el CI del pull request, y la condición exige `event == push`.
 
+
+## EKS, Istio y CloudWatch (producción simulada en Lab)
+
+Además de Compose (desarrollo y CD en el runner), el repositorio incluye un runbook para Amazon EKS en el AWS Academy Learner Lab: manifiestos en `k8s/`, configuración `infra/eks/cluster.yaml` (eksctl + `LabRole`, sin roles IAM nuevos) y scripts `scripts/ep3-*.sh`.
+
+```text
+Internet → Istio IngressGateway (LB)
+              ├─ /api/*      → backend → db
+              ├─ /reports/*  → reporting-service → backend
+              └─ /*          → frontend
+
+Namespace tienda con istio-injection=enabled (pods 2/2 Running).
+Kiali + Prometheus observan el tráfico de la malla.
+CloudWatch Container Insights observa CPU, memoria y logs de infraestructura.
+```
+
+### Malla vs infraestructura
+
+| Capa | Herramienta | Qué responde | Qué no responde |
+| --- | --- | --- | --- |
+| Malla | Kiali + Prometheus | Rutas entre servicios, RPS, latencias, errores HTTP | CPU/RAM del nodo o disco |
+| Infraestructura | CloudWatch Container Insights | CPU, memoria y logs de pods/nodos | Grafo servicio a servicio |
+
+### Cómo apoyan decisiones técnicas
+
+| Síntoma | Señal en Kiali | Señal en CloudWatch | Decisión típica |
+| --- | --- | --- | --- |
+| API lenta | Latencia alta en una arista | CPU/memoria altos en pod o nodo | Escalar vs optimizar código/consulta |
+| Errores 5xx en `/api` | Arista con tasa de error | Logs del contenedor `backend` | Corregir bug antes de ampliar el clúster |
+| Servicio degradado solo | Una arista afectada | Solo ese workload anómalo | Aislar el microservicio (rollout/config) |
+
+### Orden del runbook (Learner Lab)
+
+```bash
+export AWS_REGION=us-east-1
+./scripts/ep3-00-prereqs.sh
+./scripts/ep3-01-create-cluster.sh   # ~15-25 min
+./scripts/ep3-02-ecr-repos.sh
+./scripts/ep3-03-build-push.sh
+./scripts/ep3-04-deploy-app.sh
+./scripts/ep3-05-install-istio.sh
+./scripts/ep3-07-traffic.sh
+./scripts/ep3-06-cloudwatch.sh
+# capturas → docs/EVIDENCIAS-EP3.md
+./scripts/ep3-99-cleanup.sh
+```
+
+El CD de GitHub Actions sigue siendo el despliegue simulado con Compose. El Lab EKS se ejecuta de forma controlada y se limpia al cerrar la jornada para no dejar costos en el Learner Lab.
+
 ## Instrucciones de ejecución
 
 1. Instalar Docker y el plugin Compose.
@@ -169,10 +218,14 @@ Evidencia en Actions:
 ├── .github/workflows/cd.yml
 ├── backend/                 # Express, Jest y Dockerfile
 ├── db/                      # MySQL 8.4 e init.sql
-├── docs/EVIDENCIAS-EVP2.md  # Evidencias de la entrega
+├── docs/EVIDENCIAS-EVP2.md
+├── docs/EVIDENCIAS-EP3.md   # EKS / Istio / Kiali / CloudWatch
 ├── frontend/                # Nginx, páginas y proxy
+├── infra/eks/cluster.yaml   # eksctl + LabRole
+├── k8s/                     # Manifiestos + Gateway Istio
 ├── reporting-service/       # FastAPI, PyTest y Dockerfile
 ├── scripts/e2e-reporting.sh
+├── scripts/ep3-*.sh         # Runbook Lab EKS
 ├── docker-compose.yml
 ├── sonar-project.properties
 ├── .env.example
@@ -191,7 +244,7 @@ Un hotfix se abre desde la rama afectada y, si entra a `main`, también se sincr
 
 ## Uso de herramientas de inteligencia artificial
 
-Durante el desarrollo del proyecto utilicé herramientas de inteligencia artificial, principalmente Cursor, como apoyo en la implementación de código, configuración de Docker y GitHub Actions, creación de pruebas automatizadas y resolución de problemas técnicos, facilitando el proceso de desarrollo y permitieron optimizar los tiempos de implementación. Las soluciones fueron revisadas y validadas mediante pruebas funcionales, ejecución de contenedores y resultados de los pipelines CI/CD.
+Durante el desarrollo del proyecto utilicé herramientas de inteligencia artificial, principalmente Cursor, como apoyo en la implementación de código, configuración de Docker y GitHub Actions, creación de pruebas automatizadas, manifiestos Kubernetes/Istio, scripts del Lab EKS y documentación técnica. Las soluciones fueron revisadas y validadas mediante pruebas funcionales, ejecución de contenedores, resultados de los pipelines CI/CD y, en el caso del Lab, capturas de Kiali/CloudWatch. Las reflexiones personales del informe se redactan sin IA.
 
 Su utilización también contribuyó a reforzar mis conocimientos sobre microservicios, automatización, seguridad y despliegue de aplicaciones.
 

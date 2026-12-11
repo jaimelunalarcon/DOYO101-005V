@@ -300,7 +300,9 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
           set -euo pipefail
-          if [ -z "${DOCKERHUB_USERNAME:-}" ]; then
+          # Evita saltos de línea / espacios al pegar el secret en GitHub
+          DOCKERHUB_USERNAME="$(printf '%s' "${DOCKERHUB_USERNAME:-}" | tr -d '\r\n' | xargs)"
+          if [ -z "${DOCKERHUB_USERNAME}" ]; then
             echo "Falta el secret DOCKERHUB_USERNAME (y DOCKERHUB_TOKEN)."
             exit 1
           fi

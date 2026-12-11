@@ -113,6 +113,17 @@ La espera del Quality Gate (`sonar.qualitygate.wait`) está activa en pull reque
 
 En el mismo push `62b229a`, `security-scan` terminó en success. `npm audit` informó 6 vulnerabilidades low en el árbol de Jest y no falló, porque el umbral es high. `pip-audit` informó `No known vulnerabilities found` para `requirements.txt`. Trivy, en severidad HIGH y CRITICAL, informó 0 hallazgos en `backend/package-lock.json` y en `reporting-service/requirements.txt`. Trivy omite dependencias de desarrollo en ese escaneo.
 
+### Publicación en Docker Hub
+
+Tras un CI exitoso (tests, security, Sonar y E2E), el job `docker-build` publica las cuatro imágenes en Docker Hub cuando el evento es **push a `develop`** o **pull request hacia `main`**.
+
+Secretos del repositorio (Settings → Secrets and variables → Actions):
+
+- `DOCKERHUB_USERNAME`
+- `DOCKERHUB_TOKEN` (Access Token de Docker Hub, no la contraseña de la cuenta)
+
+Imágenes: `{usuario}/doy0101-tienda-{frontend|backend|reporting-service|db}` con tag del SHA corto y `latest`.
+
 ## DevSecOps
 
 Estos controles no reemplazan la revisión del código. Cortan el pipeline o abren un PR cuando aparece un cambio inseguro.
